@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import nox
@@ -59,4 +60,6 @@ def downstream(session, package):
     env = {
         "CRDS_SERVER_URL": f"https://{package}-crds.stsci.edu",
     }
+    if "CRDS_PATH" not in os.environ:
+        env["CRDS_PATH"] = "crds_cache"
     session.run("pytest", package, *session.posargs, env=env)

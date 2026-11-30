@@ -58,7 +58,6 @@ jobs:
       env:
         MATRIX_SESSION: ${{ matrix.session }}
         PYTHON_VERSION: ${{ matrix.python }}
-        CRDS_PATH: "/tmp/data/crds_cache"
     - if: ${{ contains(matrix.session, 'coverage') && github.repository == 'spacetelescope/stpipe' }}
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
