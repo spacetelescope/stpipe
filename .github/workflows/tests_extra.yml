@@ -20,12 +20,37 @@ on:
 
 jobs:
   test:
-    uses: OpenAstronomy/github-actions-workflows/.github/workflows/tox.yml@1285b95e32c783cfa40eb2ffbd6ca4cd023fb884  # v3.2.2
     if: (github.repository == 'spacetelescope/stpipe' && (github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'run extra tests')))
-    with:
-      envs: |
-        - macos: py312-xdist
-        - macos: py313-xdist
-        - macos: py314-xdist
-        - linux: py315-devdeps-xdist
-        - macos: py315-devdeps-xdist
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - session: core
+            python: "3.12"
+            os: macos-latest
+          - session: core
+            python: "3.13"
+            os: macos-latest
+          - session: core
+            python: "3.14"
+            os: macos-latest
+          - session: devdeps
+            python: "3.15"
+            os: macos-latest
+          - session: devdeps
+            python: "3.15"
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+          fetch-depth: 0
+          persist-credentials: false
+    - uses: | # v8.3.2 # zizmor: ignore[cache-poisoning] this workflow doesn't publish any artifacts
+        astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+    - uses: wntrblm/nox@afa3983bbac3143bab5c8406244327581f76a3d7 # 2026.10.20
+    - run: nox -v -s "${MATRIX_SESSION}" --force-python "${PYTHON_VERSION}"
+      shell: bash
+      env:
+        MATRIX_SESSION: ${{ matrix.session }}
+        PYTHON_VERSION: ${{ matrix.python }}

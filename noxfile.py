@@ -61,3 +61,11 @@ def downstream(session, package):
         "CRDS_SERVER_URL": f"https://{server_name}-crds.stsci.edu",
     }
     session.run("pytest", package, *session.posargs, env=env)
+
+
+@nox.session()
+def devdeps(session):
+    session.install("-e", ".[test]")
+    session.install("pytest-xdist")
+    session.install("-r", "requirements-dev.txt")
+    session.run("pytest", "-n", "auto", *session.posargs)

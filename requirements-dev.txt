@@ -1,0 +1,5 @@
+
+git+https://github.com/spacetelescope/crds.git
+git+https://github.com/DiffSK/configobj
+git+https://github.com/asdf-format/asdf.git
+git+https://github.com/yaml/pyyaml.git
