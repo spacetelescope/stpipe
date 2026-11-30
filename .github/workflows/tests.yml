@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   test:
+    permissions:
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -62,4 +64,4 @@ jobs:
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         fail_ci_if_error: true
-        token: ${{ secrets.CODECOV_TOKEN }}
+        use_oidc: true
