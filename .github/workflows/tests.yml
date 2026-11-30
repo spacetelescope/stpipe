@@ -19,25 +19,48 @@ concurrency:
 
 jobs:
   test:
-    uses: OpenAstronomy/github-actions-workflows/.github/workflows/tox.yml@1285b95e32c783cfa40eb2ffbd6ca4cd023fb884  # v3.2.2
-    permissions:
-      id-token: write
-    with:
-      envs: |
-        - linux: py312-oldestdeps-cov-xdist
-          coverage: codecov-oidc
-        - linux: py313-xdist
-        - linux: py314-xdist
-        - linux: py315-datamodels-cov-xdist
-          coverage: codecov-oidc
-        - macos: py315-xdist
-  test_downstream:
-    uses: OpenAstronomy/github-actions-workflows/.github/workflows/tox.yml@1285b95e32c783cfa40eb2ffbd6ca4cd023fb884  # v3.2.2
-    with:
-      setenv: |
-        CRDS_PATH: /tmp/data/crds_cache
-        CRDS_CLIENT_RETRY_COUNT: 3
-        CRDS_CLIENT_RETRY_DELAY_SECONDS: 20
-      envs: |
-        - linux: py313-jwst
-        - linux: py313-romancal
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - session: oldestdeps
+            python: "3.12"
+            os: ubuntu-latest
+          - session: core
+            python: "3.13"
+            os: ubuntu-latest
+          - session: core
+            python: "3.14"
+            os: ubuntu-latest
+          - session: coverage
+            python: "3.15"
+            os: ubuntu-latest
+          - session: core
+            python: "3.15"
+            os: macos-latest
+          - session: "downstream(package='jwst')"
+            python: "3.13"
+            os: ubuntu-latest
+          - session: "downstream(package='romancal')"
+            python: "3.13"
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+          fetch-depth: 0
+          persist-credentials: false
+    - uses: | # v8.3.2 # zizmor: ignore[cache-poisoning] this workflow doesn't publish any artifacts
+        astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+    - uses: wntrblm/nox@afa3983bbac3143bab5c8406244327581f76a3d7 # 2026.10.20
+    - run: nox -v -s "${MATRIX_SESSION}" --force-python "${PYTHON_VERSION}"
+      shell: bash
+      env:
+        MATRIX_SESSION: ${{ matrix.session }}
+        PYTHON_VERSION: ${{ matrix.python }}
+        CRDS_PATH: "/tmp/data/crds_cache"
+    - if: ${{ contains(matrix.session, 'coverage') && github.repository == 'spacetelescope/stpipe' }}
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      with:
+        fail_ci_if_error: true
+        token: ${{ secrets.CODECOV_TOKEN }}
