@@ -7,6 +7,7 @@ import nox
 def core(session):
     session.install("-e", ".[test]")
     session.install("pytest-xdist")
+    session.run_install("pip", "freeze")
     session.run("pytest", "-n", "auto", *session.posargs)
 
 
@@ -23,6 +24,7 @@ def oldestdeps(session):
     )
     session.install("-r", str(tmp_path))
 
+    session.run_install("pip", "freeze")
     session.run("pytest", "-n", "auto", "-p", "no:asdf_schema_tester")
 
 
@@ -37,6 +39,7 @@ def coverage(session):
     # include coverage
     session.install("pytest-cov")
 
+    session.run_install("pip", "freeze")
     session.run(
         "pytest",
         "-n",
@@ -60,6 +63,8 @@ def downstream(session, package):
     env = {
         "CRDS_SERVER_URL": f"https://{server_name}-crds.stsci.edu",
     }
+    session.run_install("python", "-c", "import os; print(os.environ)")
+    session.run_install("pip", "freeze")
     session.run("pytest", package, *session.posargs, env=env)
 
 
@@ -68,4 +73,5 @@ def devdeps(session):
     session.install("-e", ".[test]")
     session.install("pytest-xdist")
     session.install("-r", "requirements-dev.txt")
+    session.run_install("pip", "freeze")
     session.run("pytest", "-n", "auto", *session.posargs)
