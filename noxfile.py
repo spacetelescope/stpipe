@@ -68,7 +68,6 @@ def downstream(session, package):
     env = {
         "CRDS_SERVER_URL": f"https://{server_name}-crds.stsci.edu",
     }
-    session.run_install("python", "-c", "import os; print(os.environ)")
     session.run_install("pip", "freeze")
     session.run("pytest", package, *session.posargs, env=env)
 
