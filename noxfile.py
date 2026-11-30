@@ -1,10 +1,15 @@
+"""
+Run "nox -s unittests" to run the unit tests.
+See the nox documentation for more information: https://nox.thea.codes/en/stable/index.html
+"""
+
 from pathlib import Path
 
 import nox
 
 
 @nox.session()
-def core(session):
+def unittests(session):
     session.install("-e", ".[test]")
     session.install("pytest-xdist")
     session.run_install("pip", "freeze")

@@ -28,16 +28,16 @@ jobs:
           - session: oldestdeps
             python: "3.12"
             os: ubuntu-latest
-          - session: core
+          - session: unittests
             python: "3.13"
             os: ubuntu-latest
-          - session: core
+          - session: unittests
             python: "3.14"
             os: ubuntu-latest
           - session: coverage
             python: "3.15"
             os: ubuntu-latest
-          - session: core
+          - session: unittests
             python: "3.15"
             os: macos-latest
           - session: "downstream(package='jwst')"

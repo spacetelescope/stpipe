@@ -25,13 +25,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - session: core
+          - session: unittests
             python: "3.12"
             os: macos-latest
-          - session: core
+          - session: unittests
             python: "3.13"
             os: macos-latest
-          - session: core
+          - session: unittests
             python: "3.14"
             os: macos-latest
           - session: devdeps
