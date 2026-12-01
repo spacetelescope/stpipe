@@ -64,7 +64,10 @@ def downstream(session, package):
     )
     session.install("-e", f"{package}[test]")
     session.install("-e", ".")
-    crds_server_urls = {"romancal": "https://roman-crds.stsci.edu", "jwst": "https://jwst-crds.stsci.edu"}
+    crds_server_urls = {
+        "romancal": "https://roman-crds.stsci.edu",
+        "jwst": "https://jwst-crds.stsci.edu",
+    }
     env = {
         "CRDS_SERVER_URL": crds_server_urls[package],
     }
