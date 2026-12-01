@@ -64,9 +64,9 @@ def downstream(session, package):
     )
     session.install("-e", f"{package}[test]")
     session.install("-e", ".")
-    server_name = "roman" if package == "romancal" else package
+    crds_server_urls = {"romancal": "https://roman-crds.stsci.edu", "jwst": "https://jwst-crds.stsci.edu"}
     env = {
-        "CRDS_SERVER_URL": f"https://{server_name}-crds.stsci.edu",
+        "CRDS_SERVER_URL": crds_server_urls[package],
     }
     session.run_install("pip", "freeze")
     session.run("pytest", package, *session.posargs, env=env)
