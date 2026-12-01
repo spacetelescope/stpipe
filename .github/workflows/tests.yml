@@ -52,8 +52,7 @@ jobs:
       with:
           fetch-depth: 0
           persist-credentials: false
-    - uses: | # v8.3.2 # zizmor: ignore[cache-poisoning] this workflow doesn't publish any artifacts
-        astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+    - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v8.3.2
     - uses: wntrblm/nox@afa3983bbac3143bab5c8406244327581f76a3d7 # 2026.10.20
     - run: nox -v -s "${MATRIX_SESSION}" --force-python "${PYTHON_VERSION}"
       shell: bash
