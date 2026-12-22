@@ -167,8 +167,8 @@ class Step:
         """
         config = config_parser.load_config_file(config_file)
 
-        # If a file object or Path was passed in, pass the file name along
-        if hasattr(config_file, "name"):
+        # If a file object was passed in, pass the file name along
+        if not isinstance(config_file, Path) and hasattr(config_file, "name"):
             config_file = config_file.name
 
         step_class, name = cls._parse_class_and_name(
