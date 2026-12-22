@@ -6,6 +6,7 @@ import inspect
 import os
 import sys
 import types
+from pathlib import Path
 
 from . import entry_points
 
@@ -60,14 +61,14 @@ def resolve_step_class_alias(name):
 
 def import_class(full_name, subclassof=object, config_file=None):
     """
-    Import the Python class `full_name` given in full Python package format,
+    Import the Python class ``full_name`` given in full Python package format,
     e.g.::
 
         package.another_package.class_name
 
-    Return the imported class. Optionally, if `subclassof` is not None
+    Return the imported class. Optionally, if ``subclassof`` is not None
     and is a Python class, make sure that the imported class is a
-    subclass of `subclassof`.
+    subclass of ``subclassof``.
     """
     # Understand which class we need to instantiate. The class name is given in
     # full Python package notation, e.g.
@@ -79,7 +80,12 @@ def import_class(full_name, subclassof=object, config_file=None):
     #      subclass of `subclassof`, which HAS to be a Python class.
 
     if config_file is not None:
-        sys.path.insert(0, os.path.dirname(config_file))
+        sys.path.insert(
+            0,
+            str(config_file.parent)
+            if isinstance(config_file, Path)
+            else os.path.dirname(config_file),
+        )
 
     try:
         full_name = full_name.strip()

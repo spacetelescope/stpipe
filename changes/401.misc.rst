@@ -1,0 +1,1 @@
+Step.build_config method now returns config_file as Path instance instead of string.

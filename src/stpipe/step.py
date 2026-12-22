@@ -138,7 +138,7 @@ class Step:
         Parameters
         ----------
         config_file : path or readable file-like object
-            The config file to load parameters from
+            The config file to load parameters from.
 
         parent : Step instance, optional
             The parent step of this step.  Used to determine a
@@ -148,6 +148,7 @@ class Step:
         name : str, optional
             If provided, use that name for the returned instance.
             If not provided, the following are tried (in order):
+
             - The ``name`` parameter in the config file
             - The filename of the config file
             - The name of returned class
@@ -166,7 +167,7 @@ class Step:
         """
         config = config_parser.load_config_file(config_file)
 
-        # If a file object was passed in, pass the file name along
+        # If a file object or Path was passed in, pass the file name along
         if hasattr(config_file, "name"):
             config_file = config_file.name
 
@@ -233,6 +234,8 @@ class Step:
             if not name:
                 if isinstance(config_file, str):
                     name = splitext(basename(config_file))[0]
+                elif isinstance(config_file, Path):
+                    name = config_file.stem
                 else:
                     name = step_class.__name__
 
@@ -266,8 +269,10 @@ class Step:
         name : str, optional
             If provided, use that name for the returned instance.
             If not provided, try the following (in order):
+
             - The ``name`` parameter in the config file fragment
             - The name of returned class
+
         config_file : str or pathlib.Path, optional
             The path to the config file that created this step, if
             any.  This is used to resolve relative file name
@@ -294,7 +299,16 @@ class Step:
 
         spec = cls.load_spec_file()
         config = cls.merge_config(config, config_file)
-        config_parser.validate(config, spec, root_dir=dirname(config_file or ""))
+
+        if config_file:
+            if isinstance(config_file, Path):
+                parser_kw = {"root_dir": config_file.parent}
+            else:
+                parser_kw = {"root_dir": dirname(config_file)}
+        else:
+            parser_kw = {}
+
+        config_parser.validate(config, spec, **parser_kw)
 
         if "config_file" in config:
             del config["config_file"]
@@ -438,11 +452,15 @@ class Step:
         self._keywords = kws
         if _validate_kwds:
             spec = self.load_spec_file()
-            kws = config_parser.config_from_dict(
-                kws,
-                spec,
-                root_dir=dirname(config_file or ""),
-            )
+            if config_file:
+                if isinstance(config_file, Path):
+                    kwskw = {"root_dir": config_file.parent}
+                else:
+                    kwskw = {"root_dir": dirname(config_file)}
+            else:
+                kwskw = {}
+
+            kws = config_parser.config_from_dict(kws, spec, **kwskw)
 
         if name is None:
             name = self.__class__.__name__
@@ -1435,8 +1453,11 @@ class Step:
 
         Returns
         -------
-        config, config_file : ConfigObj, str
-            The configuration and the config filename.
+        config : ConfigObj
+            The configuration.
+
+        config_file : Path or None
+            The config filename.
         """
         logger_name = cls.__name__
         log_cls = logging.getLogger(logger_name)
@@ -1453,14 +1474,14 @@ class Step:
             log_cls.info("No filename given, cannot retrieve config from CRDS")
 
         if "config_file" in kwargs:
-            config_file = kwargs["config_file"]
+            config_file = Path(kwargs["config_file"])
             del kwargs["config_file"]
-            config_from_file = config_parser.load_config_file(str(config_file))
+            config_from_file = config_parser.load_config_file(config_file)
             config_parser.merge_config(config, config_from_file)
-            config_dir = os.path.dirname(config_file)
+            config_dir = config_file.parent
         else:
             config_file = None
-            config_dir = ""
+            config_dir = Path("")
 
         config_kwargs = config_parser.ConfigObj()
 
@@ -1469,7 +1490,7 @@ class Step:
         if "steps" in kwargs:
             for step, pars in kwargs["steps"].items():
                 if "config_file" in pars:
-                    step_config_file = os.path.join(config_dir, pars["config_file"])
+                    step_config_file = config_dir / pars["config_file"]
                     cfgd = config_parser.load_config_file(step_config_file)
                     if "name" in cfgd:
                         if cfgd["name"] != step:
