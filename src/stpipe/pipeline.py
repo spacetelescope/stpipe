@@ -4,7 +4,7 @@ Pipeline
 
 import logging
 import warnings
-from os.path import dirname, join
+from pathlib import Path
 from typing import ClassVar
 
 from configobj import ConfigObj, Section
@@ -98,6 +98,12 @@ class Pipeline(Step):
     @classmethod
     def merge_config(cls, config, config_file):
         steps = config.get("steps", {})
+        if not config_file:
+            cfdir = Path("")
+        else:
+            if not isinstance(config_file, Path):
+                config_file = Path(config_file)
+            cfdir = config_file.parent
 
         # Configure all of the steps
         for key in cls.step_defs:
@@ -107,7 +113,7 @@ class Pipeline(Step):
                 # then override them with our values.
                 if cfg.get("config_file"):
                     cfg2 = config_parser.load_config_file(
-                        join(dirname(config_file or ""), cfg.get("config_file"))
+                        cfdir / cfg.get("config_file")
                     )
                     del cfg["config_file"]
                     config_parser.merge_config(cfg2, cfg)

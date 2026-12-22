@@ -8,6 +8,7 @@ import os.path
 import textwrap
 import warnings
 from inspect import isclass
+from pathlib import Path
 
 from asdf import ValidationError as AsdfValidationError
 from asdf import open as asdf_open
@@ -33,22 +34,22 @@ logger.addHandler(logging.NullHandler())
 def _get_input_file_check(root_dir):
     from . import _cmdline
 
-    root_dir = root_dir or ""
+    if not root_dir:
+        root_dir = Path("")
+    elif not isinstance(root_dir, Path):
+        root_dir = Path(root_dir)
 
     def _input_file_check(path):
-        if not isinstance(path, _cmdline.FromCommandLine):
-            try:
-                path = str(path)
-            except ValueError:
-                pass
+        if isinstance(path, _cmdline.FromCommandLine):
+            path = Path(path)
+        else:
+            path = root_dir / path
 
-            path = os.path.join(root_dir, path)
+        path = path.absolute()
+        if not path.exists():
+            raise ValidateError(f"Path {path} does not exist")
 
-        path = os.path.abspath(path)
-        if not os.path.exists(path):
-            raise ValidateError(f"Path {path!r} does not exist")
-
-        return path
+        return str(path)
 
     return _input_file_check
 
@@ -56,23 +57,21 @@ def _get_input_file_check(root_dir):
 def _get_output_file_check(root_dir):
     from . import _cmdline
 
-    root_dir = root_dir or ""
+    if not root_dir:
+        root_dir = Path("")
+    elif not isinstance(root_dir, Path):
+        root_dir = Path(root_dir)
 
     def _output_file_check(path):
-        if not isinstance(path, _cmdline.FromCommandLine):
-            try:
-                path = str(path)
-            except ValueError:
-                pass
+        if isinstance(path, _cmdline.FromCommandLine):
+            path = Path(path)
+        else:
+            path = root_dir / path
 
-            path = os.path.join(root_dir, path)
+        path = path.absolute()
+        os.makedirs(path.parent, exist_ok=True)
 
-        path = os.path.abspath(path)
-        dir_ = os.path.dirname(path)
-        if dir_ and not os.path.exists(dir_):
-            os.makedirs(dir_)
-
-        return path
+        return str(path)
 
     return _output_file_check
 
@@ -100,8 +99,12 @@ def _is_string_or_datamodel(value):
 
 def load_config_file(config_file):
     """
-    Read the file `config_file` and return the parsed configuration.
+    Read the file ``config_file`` and return the parsed configuration.
     """
+    # asdf and configobj do not take Path instance.
+    if isinstance(config_file, Path):
+        config_file = str(config_file)
+
     if not os.path.isfile(config_file):
         raise ValueError(f"Config file {config_file} not found.")
     try:
@@ -265,17 +268,17 @@ def config_from_dict(d, spec=None, root_dir=None, allow_missing=False):
 
     Parameters
     ----------
-    d: dict
+    d : dict
         The dictionary to merge into the resulting ConfigObj.
 
-    spec: ConfigObj
+    spec : ConfigObj
         The specification to validate against.
         If None, just convert dictionary into a ConfigObj.
 
-    root_dir: str
+    root_dir : str or Path
         The base directory to use for file-based parameters.
 
-    allow_missing: bool
+    allow_missing : bool
         If a parameter is not defined and has no default in the spec,
         set that parameter to its specification.
     """
@@ -300,23 +303,23 @@ def validate(
 
     Parameters
     ----------
-    config: ConfigObj
+    config : ConfigObj
         The configuration to validate.
 
-    spec: ConfigObj
+    spec : ConfigObj
         The specification to validate against.
 
-    section: ConfigObj or None
+    section : ConfigObj or None
         The specific section of config to validate.
         If None, then all sections are validated.
 
-    validator: extern.configobj.validator.Validator or None
+    validator : extern.configobj.validator.Validator or None
         The validator to use. If None, the default will be used.
 
-    root_dir: str
+    root_dir : str or Path
         The directory to use as the basis for any file-based parameters.
 
-    allow_missing: bool
+    allow_missing : bool
         If a parameter is not defined and has no default in the spec,
         set that parameter to its specification.
     """
