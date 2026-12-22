@@ -108,7 +108,7 @@ def test_step_from_asdf():
     config_file = get_pkg_data_filename(
         "steps/jwst_generic_pars-makeliststep_0001.asdf"
     )
-    step = Step.from_config_file(config_file)
+    step = Step.from_config_file(pathlib.Path(config_file))
     assert isinstance(step, MakeListStep)
     assert step.name == "make_list"
 
