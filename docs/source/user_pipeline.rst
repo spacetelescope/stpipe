@@ -164,14 +164,13 @@ Hooks are specified using the ``pre_hooks`` and ``post_hooks`` parameters
 associated with each step. More than one pre- or post-hook may be assigned, and
 they are run in the order they are given. There can also be ``pre_hooks`` and
 ``post_hooks`` on the Pipeline as a whole (since a Pipeline is also a Step).
-Each of these parameters is a list of strings, where each entry is one of:
+In a parameter file, each list can contain the following kinds of strings.
 
 * An external commandline application.  The arguments can be
   accessed using {0}, {1} etc.  (See
   ``stpipe.subproc.SystemCall``).
 * A dot-separated path to a Python Step class.
 * A dot-separated path to a Python function.
-
 
 For example, here's a ``post_hook`` that runs ``stat`` on our output file
 after the denoise step:
@@ -183,3 +182,8 @@ after the denoise step:
      name: denoise
      parameters:
         post_hooks = "stat {0}",
+
+In Python, you can also pass a Step class or instance directly in either
+list. For an instance, the parameter log shows its fully qualified class
+name and current parameters. It omits runtime state, including messages
+from earlier runs.

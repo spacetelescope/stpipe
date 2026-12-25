@@ -1,6 +1,7 @@
 import logging
 
 import asdf
+import pytest
 
 import stpipe
 from stpipe import Step, config_parser
@@ -77,6 +78,25 @@ def test_call():
     LoggingStep.call(m)
     assert "message" in m.data["logs"]
     assert "get_config_from_reference" in m.data["logs"]
+
+
+@pytest.mark.parametrize("hook_type", ["pre_hooks", "post_hooks"])
+def test_reused_hook_logs(hook_type):
+    """Reusing a hook should only log its configuration in the parameter message."""
+    hook = LoggingStep(message="hook message")
+    hooks = {hook_type: [hook]}
+    LoggingStep.call(DataModel(), message="first run", **hooks)
+    assert "first run" in hook.log_records
+
+    result = LoggingStep.call(DataModel(), message="second run", **hooks)
+    logs = result.data["logs"]
+    parameters = next(
+        line for line in logs if line.startswith("Step LoggingStep parameters")
+    )
+    assert "first run" not in parameters
+    assert f"{__name__}.LoggingStep" in parameters
+    assert "hook message" in parameters
+    assert "hook message" in logs
 
 
 def test_from_cmdline(tmp_path):
