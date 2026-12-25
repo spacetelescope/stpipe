@@ -1,0 +1,2 @@
+Prevent parameter logs from including earlier runs when a ``Step`` instance
+is reused as a pre-hook or post-hook.

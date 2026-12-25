@@ -526,7 +526,9 @@ class Step:
                     # Add an indent to each line of the YAML output
                     "\n  "
                     + "\n  ".join(
-                        yaml.dump(self.get_pars(), sort_keys=False)
+                        yaml.dump(
+                            self.get_pars(), Dumper=_ParameterDumper, sort_keys=False
+                        )
                         .strip()
                         # Convert serialized YAML types true/false/null to Python types
                         .replace(" false", " False")
@@ -1498,6 +1500,22 @@ class Step:
 # #########
 # Utilities
 # #########
+
+
+class _ParameterDumper(yaml.Dumper):
+    """Format step parameters for logging without serializing hook runtime state."""
+
+    def represent_step(self, step):
+        # A reused hook can still hold the previous run's entire log.
+        return self.represent_dict(
+            {
+                "class": utilities.get_fully_qualified_class_name(step),
+                "parameters": step.get_pars(),
+            }
+        )
+
+
+_ParameterDumper.add_multi_representer(Step, _ParameterDumper.represent_step)
 
 
 def _get_suffix(suffix, step=None, default_suffix=None):
